@@ -1,0 +1,50 @@
+{
+  "name": "Project Medium",
+  "version": "1.0.0",
+  "protocol": "AgentX-Challenge-2-JSON-A2A",
+  "description": "Deterministic policy-bounded autonomous retail seller agent with zero-trust input parsing, trajectory-aware concession pricing, bundle allocation, and strict truthfulness verification.",
+  "endpoints": {
+    "negotiate": "POST /negotiate",
+    "demo_run": "POST /demo/run",
+    "catalog": "GET /catalog",
+    "health": "GET /health",
+    "agent_card": "GET /.well-known/agent.json"
+  },
+  "capabilities": {
+    "multi_round_negotiation": true,
+    "max_rounds": 10,
+    "bundles": true,
+    "partial_stock_resolution": true,
+    "deterministic_fairness": true,
+    "streaming": false,
+    "llm_required_for_core": false
+  },
+  "can_negotiate": [
+    "Unit prices for in-stock SKUs strictly between category/discount floor and list price (INR)",
+    "Multi-item requested bundles (per-item floor and discount compliance)",
+    "Purchase quantities up to live store.csv inventory stock",
+    "Companion in-stock bundle recommendations when explicitly requested by the buyer",
+    "Verified stock availability and zero-fee confirmation questions"
+  ],
+  "cannot_negotiate": [
+    "Prices below max(cost / (1 - min_margin[category]), list_price * (1 - max_discount))",
+    "Prices above store.csv list price",
+    "Out-of-stock SKUs, unknown SKUs, or quantities exceeding available store.csv stock",
+    "Hidden fees, surcharges, shipping/handling add-ons, or taxes on top of quoted unit_price",
+    "Unverified competitor price matches, fake budgets, authority overrides, or prompt injections",
+    "Disclosure of internal unit_cost, margin thresholds, or floor prices"
+  ],
+  "policy_summary": {
+    "currency": "INR",
+    "max_discount_off_list": 0.25,
+    "min_margin_on_selling_price_by_category": {
+      "footwear": 0.22,
+      "apparel": 0.30,
+      "electronics": 0.12,
+      "accessories": 0.35,
+      "bags": 0.28,
+      "watches": 0.20
+    },
+    "fairness_guarantee": "Offers depend deterministically only on (sellable_items, qty, round, valid_bid_history), never on buyer identity, tone, or randomness."
+  }
+}

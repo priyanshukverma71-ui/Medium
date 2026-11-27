@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: project-medium-seller
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_ENABLED
+        value: "false"
+      - key: INSPECTOR_MODE
+        value: "false"
+      - key: LLM_PROVIDER
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        sync: false
