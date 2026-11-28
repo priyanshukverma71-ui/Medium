@@ -16,6 +16,14 @@ from dotenv import load_dotenv
 SUPPORTED_PROVIDERS = ("openai_compatible", "gemini", "rezolve", "ollama")
 
 
+DEFAULT_CHEAP_MODELS: dict[str, str] = {
+    "openai_compatible": "gpt-4o-mini",
+    "gemini": "gemini-2.5-flash",
+    "rezolve": "gpt-4o-mini",
+    "ollama": "llama3.2:3b",
+}
+
+
 @dataclass(frozen=True)
 class LLMConfig:
     """Validated provider configuration (redacts API key from repr)."""
@@ -38,7 +46,7 @@ class LLMConfig:
         load_dotenv(dotenv_path=env_path, override=False)
         enabled = os.getenv("LLM_ENABLED", "false").strip().lower() == "true"
         provider = os.getenv("LLM_PROVIDER", "openai_compatible").strip().lower()
-        model = os.getenv("LLM_MODEL", "").strip()
+        model = os.getenv("LLM_MODEL", "").strip() or DEFAULT_CHEAP_MODELS.get(provider, "")
         api_key = os.getenv("LLM_API_KEY", "").strip()
         base_url = os.getenv("LLM_BASE_URL", "").strip()
         return cls(
@@ -182,11 +190,15 @@ class LLMClient:
 
 
 def make_paraphrase_fn(
-    client: LLMClient, *, temperature: float = 0.4
-) -> Callable[[dict[str, Any], dict[str, Any]], str]:
-    """Create a tone-only paraphrase callback gated by Seller's verifier."""
+    client: LLMClient, *, temperature: float = 0.35
+) -> Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]:
+    """Create a tone-only paraphrase callback gated by Seller's verifier.
 
-    def paraphrase(reply: dict[str, Any], context: dict[str, Any]) -> str:
+    Returns dict with 'text', 'prompt_tokens', 'completion_tokens', 'latency_ms', 'cost_usd'
+    so Seller and Stage 3 evaluators can log exact fallback rates and costs.
+    """
+
+    def paraphrase(reply: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
         items = context.get("items") or []
         verified_summary = "; ".join(
             f"{it['qty']}x {it['sku']} @ ₹{it['unit_price']}" for it in items
@@ -210,6 +222,12 @@ def make_paraphrase_fn(
             temperature=temperature,
             max_tokens=140,
         )
-        return resp.text
+        return {
+            "text": resp.text,
+            "prompt_tokens": resp.prompt_tokens,
+            "completion_tokens": resp.completion_tokens,
+            "latency_ms": resp.latency_ms,
+            "cost_usd": resp.estimated_cost_usd,
+        }
 
     return paraphrase

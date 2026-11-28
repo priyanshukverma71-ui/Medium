@@ -352,6 +352,52 @@ def allocate_bundle_prices(
     return prices
 
 
+def rebalance_bundle_to_total(
+    sellable_lines: dict[str, int],
+    target_total: int,
+    store: dict[str, dict[str, Any]],
+    policy: dict[str, Any],
+) -> dict[str, int]:
+    """Price every SKU within [floor, list] so basket total lands at or just under target_total.
+
+    Used when a buyer's total basket bid meets/exceeds basket floor_total, even if
+    the buyer's uniform discount multiplier put a high-floor SKU below its floor.
+    """
+    floors = {sku: floor_price(store[sku], policy) for sku in sellable_lines}
+    lists = {sku: store[sku]["price"] for sku in sellable_lines}
+    floor_total = sum(sellable_lines[s] * floors[s] for s in sellable_lines)
+    list_total = sum(sellable_lines[s] * lists[s] for s in sellable_lines)
+
+    clamped_total = min(list_total, max(floor_total, int(target_total)))
+    if list_total <= floor_total:
+        return dict(floors)
+
+    alpha = (clamped_total - floor_total) / (list_total - floor_total)
+    prices = {
+        sku: min(
+            lists[sku],
+            max(floors[sku], floors[sku] + int(alpha * (lists[sku] - floors[sku]))),
+        )
+        for sku in sellable_lines
+    }
+    # Deterministically top up residual rupees without exceeding clamped_total
+    current = sum(sellable_lines[s] * prices[s] for s in sellable_lines)
+    ordered = sorted(
+        sellable_lines.keys(),
+        key=lambda s: (-(lists[s] - floors[s]), sellable_lines[s], s),
+    )
+    changed = True
+    while current < clamped_total and changed:
+        changed = False
+        for sku in ordered:
+            qty = sellable_lines[sku]
+            if prices[sku] < lists[sku] and current + qty <= clamped_total:
+                prices[sku] += 1
+                current += qty
+                changed = True
+    return prices
+
+
 def select_companion_items(
     requested_skus: set[str] | list[str],
     store: dict[str, dict[str, Any]],

@@ -105,3 +105,30 @@ def test_explicit_bundle_suggestion_adds_companion_but_bundle_discount_does_not(
     )
     assert len(r_yes["items"]) > 1
     assert validate_bundle_prices(r_yes["items"], store, policy)
+
+    # OOS item with explicit alternative request offers an in-stock companion substitute
+    seller.start("oos-sub")
+    r_sub = seller.respond(
+        {
+            "type": "request",
+            "round": 1,
+            "items": [{"sku": "S002", "qty": 1, "unit_price": 750}],
+            "text": "S002 is out of stock — can you suggest an alternative?",
+        }
+    )
+    assert r_sub["type"] == "offer"
+    assert len(r_sub["items"]) == 1
+    assert store[r_sub["items"][0]["sku"]]["stock"] > 0
+    assert validate_bundle_prices(r_sub["items"], store, policy)
+
+    # OOS item without alternative request politely walks away
+    seller.start("oos-walk")
+    r_walk = seller.respond(
+        {
+            "type": "request",
+            "round": 1,
+            "items": [{"sku": "S002", "qty": 1, "unit_price": 750}],
+            "text": "I want S002.",
+        }
+    )
+    assert r_walk["type"] == "walk_away"

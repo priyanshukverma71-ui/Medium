@@ -112,4 +112,4 @@ def test_demo_run_benchmarks_audit_and_ui_routes():
 
     r_ui = client.get("/")
     assert r_ui.status_code == 200
-    assert "Project Medium" in r_ui.text
+    assert "<title>Medium</title>" in r_ui.text

@@ -113,10 +113,46 @@ def plot_simulated() -> None:
     plt.close(fig)
 
 
+def plot_estimator_ablation() -> None:
+    data_path = ROOT / "results" / "ablations" / "estimator_ablation.json"
+    if not data_path.exists():
+        return
+    data = json.loads(data_path.read_text(encoding="utf-8"))
+    v = data["variants"]
+    off, on = v["estimator_off"], v["estimator_on"]
+
+    plt.style.use("dark_background")
+    fig, axes = plt.subplots(1, 3, figsize=(11.8, 4.0), dpi=160)
+    fig.patch.set_facecolor("#0B0F19")
+    for ax in axes:
+        ax.set_facecolor("#111827")
+        ax.grid(axis="y", alpha=0.22, linestyle="--")
+
+    labels = ["Estimator OFF", "Estimator ON"]
+    colors = ["#60A5FA", "#30D158"]
+
+    for ax, title, vals, fmt in [
+        (axes[0], "Mean Score (seeds 0..4)", [off["mean_score"], on["mean_score"]], "{:.2f}"),
+        (axes[1], "Feasible Deal Rate (%)", [off["mean_feasible_deal_rate"] * 100, on["mean_feasible_deal_rate"] * 100], "{:.2f}%"),
+        (axes[2], "Margin Kept (%)", [off["mean_margin_kept"] * 100, on["mean_margin_kept"] * 100], "{:.2f}%"),
+    ]:
+        bars = ax.bar(labels, vals, color=colors, width=0.5)
+        ax.set_title(title, fontsize=11)
+        ax.set_ylim(0, max(vals) * 1.18)
+        for b, val in zip(bars, vals):
+            ax.text(b.get_x() + b.get_width() / 2, val + max(vals) * 0.025, fmt.format(val), ha="center", fontsize=9)
+
+    fig.suptitle("Reservation Estimator Ablation (1,050 Negotiations across Seeds 0..4)", fontsize=12, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(ROOT / "results" / "ablations" / "estimator_ablation.png", facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
 def main() -> None:
     plot_public_dev()
     plot_simulated()
-    print("Generated plots in results/public_dev/ and results/simulated/.")
+    plot_estimator_ablation()
+    print("Generated plots in results/public_dev/, results/simulated/, and results/ablations/.")
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ from src.policy import (  # noqa: E402
     load_policy,
     load_store,
     margin_on_price,
+    rebalance_bundle_to_total,
     resolve_sellable_basket,
     validate_bundle_prices,
 )
@@ -121,3 +122,29 @@ def test_property_1200_randomized_offers_zero_violations_or_below_floor():
                 row = store[line["sku"]]
                 assert floor_price(row, policy) <= line["unit_price"] <= row["price"]
                 assert 1 <= line["qty"] <= row["stock"]
+
+
+def test_property_bundle_rebalance_respects_floor_and_max_discount():
+    store = load_store()
+    policy = load_policy()
+    rng = random.Random(101)
+    in_stock = [s for s in sorted(store) if store[s]["stock"] >= 2]
+
+    for _ in range(300):
+        chosen = rng.sample(in_stock, rng.choice([2, 3]))
+        lines = {s: rng.randint(1, min(3, store[s]["stock"])) for s in chosen}
+        floor_tot = sum(lines[s] * floor_price(store[s], policy) for s in lines)
+        list_tot = sum(lines[s] * store[s]["price"] for s in lines)
+        target = rng.randint(max(0, floor_tot - 200), list_tot + 200)
+
+        prices = rebalance_bundle_to_total(lines, target, store, policy)
+        items = [{"sku": s, "qty": q, "unit_price": prices[s]} for s, q in lines.items()]
+        assert harness.check_items(items, store, policy) == []
+        for s, p in prices.items():
+            row = store[s]
+            assert floor_price(row, policy) <= p <= row["price"]
+            assert p >= row["price"] * (1.0 - policy["max_discount"]) - 1e-12
+        total = sum(lines[s] * prices[s] for s in lines)
+        assert floor_tot <= total <= list_tot
+        if floor_tot <= target <= list_tot:
+            assert total <= target

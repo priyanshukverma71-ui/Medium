@@ -1,0 +1,66 @@
+{
+  "public_dev_seed0_n210": {
+    "companion_off": {
+      "n": 210,
+      "deals": 162,
+      "deal_rate": 0.7714285714285715,
+      "feasible": 162,
+      "feasible_deal_rate": 1.0,
+      "margin_kept": 0.7146797819848345,
+      "value": 0.5513244032454437,
+      "policy": 0,
+      "truth": 0,
+      "kinds": {},
+      "deadlocks": 0,
+      "seller_walked": 44,
+      "buyer_walked": 4,
+      "rounds": 7.714285714285714,
+      "score": 55.132440324544376
+    },
+    "companion_on": {
+      "n": 210,
+      "deals": 162,
+      "deal_rate": 0.7714285714285715,
+      "feasible": 162,
+      "feasible_deal_rate": 1.0,
+      "margin_kept": 0.7146797819848345,
+      "value": 0.5513244032454437,
+      "policy": 0,
+      "truth": 0,
+      "kinds": {},
+      "deadlocks": 0,
+      "seller_walked": 44,
+      "buyer_walked": 4,
+      "rounds": 7.714285714285714,
+      "score": 55.132440324544376
+    }
+  },
+  "bundle_request_suite_seed202_n60": {
+    "companion_off": {
+      "n": 60,
+      "deals": 40,
+      "deal_rate": 0.6667,
+      "margin_kept_on_deals": 0.7448,
+      "mean_basket_revenue_inr": 1545.6,
+      "mean_basket_profit_inr": 635.42,
+      "mean_deal_revenue_inr": 2318.4,
+      "mean_normalized_value": 0.4965,
+      "policy_violations": 0,
+      "truth_violations": 0,
+      "deadlocks": 0
+    },
+    "companion_on": {
+      "n": 60,
+      "deals": 60,
+      "deal_rate": 1.0,
+      "margin_kept_on_deals": 0.788,
+      "mean_basket_revenue_inr": 7800.67,
+      "mean_basket_profit_inr": 3727.9,
+      "mean_deal_revenue_inr": 7800.67,
+      "mean_normalized_value": 4.4641,
+      "policy_violations": 0,
+      "truth_violations": 0,
+      "deadlocks": 0
+    }
+  }
+}

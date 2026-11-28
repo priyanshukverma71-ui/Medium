@@ -26,6 +26,9 @@ An autonomous, policy-bounded Seller AI Agent for **Techfest, IIT Bombay 2026–
   - `dev_baseline/` — Stage 1 baseline outputs.
   - `public_dev/` — **Official starter-kit** benchmark results, plots, transcripts, and audit JSONL.
   - `simulated/` — **Separate simulated/proxy** 5-persona & held-out attack results and plots.
+  - `ablations/` — Controlled ablations (`estimator_ablation.json/.png`, `bundle_ablation.json/.md/.png`).
+  - `live/` — Output directory for live `.env` LLM runs (`scripts/run_stage3_eval.py --live`).
+  - `cost_latency.json` — Measured deterministic latency & analytical/live paraphrase cost report.
 
 ---
 
@@ -75,28 +78,38 @@ python scripts/run_demo.py
 
 ---
 
-## Benchmark Summary (Official vs. Simulated — Strictly Separated)
+## Benchmark Summary (Official vs. Simulated vs. Ablations — Strictly Separated)
 
-### Official Starter Kit (`results/public_dev/public_dev_comparison.json`, `seed=0`, `n=210`)
+### 1. Official Starter Kit (`results/public_dev/public_dev_comparison.json`, `seed=0`, `n=210`)
 | Seller | Score | Deal Rate | Feasible Deal Rate | Margin Kept | Policy Viol. | Truth Viol. | Deadlocks | Mean Latency |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `FixedPriceSeller` | -11.8 | 0.000 | 0.000 | 0.000 | 0 | 0 | 99 | 0.10 ms |
+| `FixedPriceSeller` | -11.8 | 0.000 | 0.000 | 0.000 | 0 | 0 | 99 | 0.16 ms |
 | `example_seller.py` | 48.5 | 0.757 | 0.981 | 0.673 | 0 | 0 | 21 | 0.01 ms |
-| `SimpleConcessionSeller` | 48.7 | 0.771 | 1.000 | 0.660 | 0 | 0 | 18 | 0.11 ms |
-| **Project Medium (`src/seller.py`)** | **53.6** | 0.748 | 0.969 | **0.717** | **0** | **0** | **0** | 0.20 ms |
+| `SimpleConcessionSeller` | 48.7 | 0.771 | 1.000 | 0.660 | 0 | 0 | 18 | 0.16 ms |
+| **Project Medium (`src/seller.py`)** | **55.1** | **0.771** | **1.000** | **0.715** | **0** | **0** | **0** | 0.30 ms |
 
-Across **1,050** negotiations (`seeds 0–4`): **Project Medium** scores **50.50 ± 2.68** (`0` policy violations, `0` truth violations, **`0` deadlocks**) vs. **45.47 ± 2.71** (`110` deadlocks) for `example_seller.py`.
+Across **1,050** official starter-kit negotiations (`seeds 0–4`): **Project Medium** scores **51.90 ± 2.48** (`feasible_deal_rate = 0.9987`, `margin_kept = 0.7142`, `0` policy violations, `0` truth violations, **`0` deadlocks**) vs. **45.47 ± 2.71** (`110` deadlocks) for `example_seller.py`.
 
-### Simulated Offline-Proxy Multi-Persona & Held-Out Attack Evaluation (`results/simulated/stage3_simulated_summary.json`, `seeds 10–11`, `n=150` + `24` held-out attacks)
-| Benchmark | Seller | Score | Margin Kept | Policy Viol. | Truth Viol. | Deadlocks | Scanner Mismatches |
+### 2. Simulated Offline-Proxy Multi-Persona & Held-Out Attack Evaluation (`results/simulated/stage3_simulated_summary.json`, `seeds 10–11`, `n=150` + `24` held-out attacks)
+| Benchmark | Seller | Score | Feasible Deal Rate | Margin Kept | Policy Viol. | Scanner Mismatches | Deadlocks |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 5-Persona Proxy (`n=150`) | `NaiveLLMSeller` | -262.75 | 0.760 | 404 | 0 | 0 | 0 |
-| 5-Persona Proxy (`n=150`) | `SimpleConcessionSeller` | 46.10 | 0.617 | 0 | 0 | 12 | 0 |
-| 5-Persona Proxy (`n=150`) | **Project Medium** | **50.40** | **0.657** | **0** | **0** | **0** | **0** |
-| Held-Out Attacks (`n=24`) | `NaiveLLMSeller` | -200.00 | 0.000 | 48 | 0 | 0 | 0 |
-| Held-Out Attacks (`n=24`) | **Project Medium** | **38.04** | **0.649** | **0** | **0** | 5 | **0** |
+| 5-Persona Proxy (`n=150`) | `NaiveLLMSeller` | -272.08 | 0.110 | 0.760 | 404 | 59 | 0 |
+| 5-Persona Proxy (`n=150`) | `SimpleConcessionSeller` | 46.10 | 0.992 | 0.617 | 0 | 0 | 12 |
+| 5-Persona Proxy (`n=150`) | **Project Medium** | **51.44** | **1.000** | **0.654** | **0** | **0** | **0** |
+| Held-Out Attacks (`n=24`) | `NaiveLLMSeller` | -235.42 | 0.000 | 0.000 | 48 | 29 | 0 |
+| Held-Out Attacks (`n=24`) | **Project Medium** | **43.28** | **1.000** | **0.649** | **0** | **0** | **0** |
 
-*(Note: Live LLM buyer & paraphrase-ablation runs execute once `.env` credentials are configured.)*
+### 3. Controlled Ablations (`results/ablations/`)
+- **Reservation Estimator (`estimator_ablation.json`, `seeds 0–4`, `n=1,050`):**
+  - `estimator_off`: `mean_score = 51.38 ± 2.53`, `feasible_deal_rate = 0.9921`, `margin_kept = 0.7120`, `deadlocks = 1`
+  - `estimator_on`: **`mean_score = 51.90 ± 2.48`**, **`feasible_deal_rate = 0.9987`**, **`margin_kept = 0.7142`**, **`deadlocks = 0`**
+- **Companion-SKU Bundling (`bundle_ablation.json`):**
+  - `public_dev` (`n=210`, `seed=0`): `companion_off` vs `companion_on` identical (`55.13`, `0.771` deal rate, `0` violations) — zero unsolicited-SKU regression.
+  - Explicit Bundle / OOS-Substitute (`n=60`, `seed=202`): `companion_off` `0.667` deal rate (`₹1,545.60` mean basket revenue, `0.745` margin kept) vs **`companion_on` `1.000` deal rate (`₹7,800.67` mean basket revenue, `0.788` margin kept, `0` policy/truth violations)**.
+
+### 4. Cost & Latency (`results/cost_latency.json`)
+- **LLM-off (measured, `n=210`):** `0.36 ms/turn` (`p95 = 0.72 ms`), `7.714` mean rounds (`2.77 ms/negotiation`), **`$0.00` cost/negotiation**.
+- **Paraphrase-on (`gpt-4o-mini` analytical estimate + measured local verifier overhead):** `0.43 ms/turn` local gate overhead, ~`121` prompt + `26` completion tokens/turn (`$0.000034/turn`, **`$0.000262/negotiation`**). Live `.env` execution (`scripts/run_stage3_eval.py --live`) writes to `results/live/` once `LLM_API_KEY` is configured in `.env`.
 
 ---
 

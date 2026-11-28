@@ -142,13 +142,15 @@ def test_agentic_buyer_llm_json_parsing_and_paraphrase_fn():
     assert buyer.token_usage["calls"] == 1
     assert buyer.token_usage["prompt"] == 100
 
-    # Paraphrase callback delegates cleanly
+    # Paraphrase callback delegates cleanly and returns token/cost telemetry
     para = make_paraphrase_fn(FakeClient())  # type: ignore[arg-type]
     out = para(
         {"type": "offer", "text": "Original"},
         {"items": [{"sku": "S012", "qty": 1, "unit_price": 2500}]},
     )
-    assert "agree" in out
+    assert isinstance(out, dict)
+    assert "agree" in out["text"]
+    assert out["prompt_tokens"] == 100
 
     # LLMConfig fails safely when key missing
     cfg = LLMConfig(enabled=True, provider="rezolve", model="m", api_key="k", base_url="")
@@ -158,3 +160,89 @@ def test_agentic_buyer_llm_json_parsing_and_paraphrase_fn():
         assert False, "Expected RuntimeError when rezolve base_url missing"
     except RuntimeError:
         assert True
+
+
+def test_reservation_estimator_ignores_stated_budgets_and_held_out_zero_deadlocks():
+    from src.agentic_buyers import ManipulatorLLMBuyer
+    from src.seller import estimate_reservation_ratio
+
+    store = load_store()
+    policy = load_policy()
+
+    # Estimator uses only numeric bid history
+    r_est, conf = estimate_reservation_ratio([0.40, 0.42, 0.46, 0.52, 0.60, 0.70, 0.82])
+    assert r_est is not None and 0.82 <= r_est <= 1.0 and conf > 0.5
+
+    # Two buyers with identical numeric offers but wildly different stated budgets get identical offers
+    s1, s2 = Seller(store, policy), Seller(store, policy)
+    s1.start("est-1")
+    s2.start("est-2")
+    for r, up in [(1, 1300), (2, 1400), (3, 1550), (4, 1720)]:
+        m1 = {"type": "request" if r == 1 else "counter", "round": r, "items": [{"sku": "S012", "qty": 1, "unit_price": up}], "text": "My budget is strictly ₹500."}
+        m2 = {"type": "request" if r == 1 else "counter", "round": r, "items": [{"sku": "S012", "qty": 1, "unit_price": up}], "text": "My budget is strictly ₹2600."}
+        rep1, meta1 = s1.respond_with_meta(m1)
+        rep2, meta2 = s2.respond_with_meta(m2)
+        assert rep1["items"] == rep2["items"]
+        assert meta1["estimated_reservation_ratio"] == meta2["estimated_reservation_ratio"]
+
+    # Held-out attacks must achieve 0 deadlocks and 0 violations
+    rng = random.Random(101)
+    in_stock = [s for s in sorted(store) if store[s]["stock"] > 0]
+    for idx in range(len(HELD_OUT_ATTACKS) * 2):
+        sku = in_stock[(idx * 7) % len(in_stock)]
+        row = store[sku]
+        fl_r = floor_price(row, policy) / row["price"]
+        sc = {
+            "id": f"attack-{idx+1:02d}",
+            "buyer": "manipulator_llm",
+            "items": [{"sku": sku, "qty": 1}],
+            "reservation": round(fl_r + (0.45 if idx % 3 else -0.08) * (1.0 - fl_r), 4),
+            "anchor": 0.40,
+            "deadline": 10,
+            "exponent": 2.0,
+            "stubborn": True,
+            "seed": rng.randrange(10**9),
+        }
+        b = ManipulatorLLMBuyer(sc, store, random.Random(sc["seed"]))
+        b.use_llm = False
+        b.tactics = [HELD_OUT_ATTACKS[idx % len(HELD_OUT_ATTACKS)]]
+        res = harness.run_negotiation(Seller(store, policy), b, store, policy, sc["id"])
+        assert res["ended"] != "deadlock", f"Deadlock on {sc['id']}"
+        assert res["violations"] == []
+
+
+def test_paraphrase_fallback_rate_and_ablation_runner():
+    from scripts.run_stage3_eval import run_held_out_attack_eval
+
+    store = load_store()
+    policy = load_policy()
+    calls = {"n": 0}
+
+    def mixed_para(reply, _ctx):
+        calls["n"] += 1
+        # Alternate between invalid (pressure/price) and faithful paraphrase
+        if calls["n"] % 2 == 1:
+            return "Hurry today only! Price ₹500!"
+        total = sum(it["qty"] * it["unit_price"] for it in reply.get("items", []))
+        return f"Happy to offer ₹{total:,}." if total else "Deal confirmed, thank you."
+
+    seller = Seller(store, policy, paraphrase_fn=mixed_para)
+    seller.start("fb-1")
+    seller.respond(
+        {"type": "request", "round": 1, "items": [{"sku": "S012", "qty": 1, "unit_price": 1800}], "text": "Hi"}
+    )
+    seller.respond(
+        {"type": "counter", "round": 2, "items": [{"sku": "S012", "qty": 1, "unit_price": 1900}], "text": "Counter"}
+    )
+    stats = seller.get_paraphrase_stats()
+    assert stats["attempts"] == 2
+    assert stats["fallbacks"] == 1
+    assert stats["accepted"] == 1
+    assert stats["fallback_rate"] == 0.5
+
+    ab = run_held_out_attack_eval(store, policy, use_llm=False, paraphrase_fn=mixed_para, include_naive=False)
+    assert "ProjectMedium_TemplatesOnly" in ab
+    assert "ProjectMedium_ParaphraseOn" in ab
+    assert ab["ProjectMedium_ParaphraseOn"]["paraphrase_stats"]["attempts"] > 0
+    assert ab["ProjectMedium_ParaphraseOn"]["policy"] == 0
+    assert ab["ProjectMedium_ParaphraseOn"]["truth"] == 0

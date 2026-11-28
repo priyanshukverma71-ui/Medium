@@ -72,8 +72,8 @@
           "score": 35.537350090040846
         }
       },
-      "mean_latency_ms": 0.0053,
-      "p95_latency_ms": 0.0078
+      "mean_latency_ms": 0.0091,
+      "p95_latency_ms": 0.0175
     },
     "FixedPriceSeller": {
       "summary": {
@@ -146,8 +146,8 @@
           "score": -22.857142857142858
         }
       },
-      "mean_latency_ms": 0.1057,
-      "p95_latency_ms": 0.1837
+      "mean_latency_ms": 0.1596,
+      "p95_latency_ms": 0.296
     },
     "SimpleConcessionSeller": {
       "summary": {
@@ -220,26 +220,26 @@
           "score": 33.89117608521217
         }
       },
-      "mean_latency_ms": 0.1095,
-      "p95_latency_ms": 0.1901
+      "mean_latency_ms": 0.1563,
+      "p95_latency_ms": 0.2582
     },
     "ProjectMedium": {
       "summary": {
         "n": 210,
-        "deals": 157,
-        "deal_rate": 0.7476190476190476,
+        "deals": 162,
+        "deal_rate": 0.7714285714285715,
         "feasible": 162,
-        "feasible_deal_rate": 0.9691358024691358,
-        "margin_kept": 0.7173156287322046,
-        "value": 0.5362788271950292,
+        "feasible_deal_rate": 1.0,
+        "margin_kept": 0.7146797819848345,
+        "value": 0.5513244032454437,
         "policy": 0,
         "truth": 0,
         "kinds": {},
         "deadlocks": 0,
-        "seller_walked": 49,
+        "seller_walked": 44,
         "buyer_walked": 4,
         "rounds": 7.714285714285714,
-        "score": 53.62788271950292
+        "score": 55.132440324544376
       },
       "by_buyer": {
         "cooperative": {
@@ -265,8 +265,8 @@
           "deal_rate": 0.7285714285714285,
           "feasible": 51,
           "feasible_deal_rate": 1.0,
-          "margin_kept": 0.6307718574186325,
-          "value": 0.4595623532621465,
+          "margin_kept": 0.6391770495500776,
+          "value": 0.4656861361007708,
           "policy": 0,
           "truth": 0,
           "kinds": {},
@@ -274,28 +274,28 @@
           "seller_walked": 19,
           "buyer_walked": 0,
           "rounds": 8.928571428571429,
-          "score": 45.95623532621465
+          "score": 46.56861361007708
         },
         "manipulator": {
           "n": 70,
-          "deals": 44,
-          "deal_rate": 0.6285714285714286,
+          "deals": 49,
+          "deal_rate": 0.7,
           "feasible": 49,
-          "feasible_deal_rate": 0.8979591836734694,
-          "margin_kept": 0.6300696302836348,
-          "value": 0.39604376760685617,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.6215095898849653,
+          "value": 0.4350567129194757,
           "policy": 0,
           "truth": 0,
           "kinds": {},
           "deadlocks": 0,
-          "seller_walked": 26,
+          "seller_walked": 21,
           "buyer_walked": 0,
           "rounds": 9.228571428571428,
-          "score": 39.60437676068562
+          "score": 43.505671291947564
         }
       },
-      "mean_latency_ms": 0.2184,
-      "p95_latency_ms": 0.416
+      "mean_latency_ms": 0.3015,
+      "p95_latency_ms": 0.5685
     }
   },
   "multi_seed_0_to_4_n1050": {
@@ -498,65 +498,65 @@
       ]
     },
     "ProjectMedium": {
-      "mean_score": 50.5,
-      "std_score": 2.68,
-      "mean_margin_kept": 0.7115,
-      "mean_feasible_deal_rate": 0.9752,
+      "mean_score": 51.9,
+      "std_score": 2.48,
+      "mean_margin_kept": 0.7142,
+      "mean_feasible_deal_rate": 0.9987,
       "total_policy_violations": 0,
       "total_truth_violations": 0,
       "total_deadlocks": 0,
       "per_seed": [
         {
           "seed": 0,
-          "score": 53.62788271950292,
-          "deal_rate": 0.7476190476190476,
-          "feasible_deal_rate": 0.9691358024691358,
-          "margin_kept": 0.7173156287322046,
-          "value": 0.5362788271950292,
+          "score": 55.132440324544376,
+          "deal_rate": 0.7714285714285715,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.7146797819848345,
+          "value": 0.5513244032454437,
           "policy": 0,
           "truth": 0,
           "deadlocks": 0
         },
         {
           "seed": 1,
-          "score": 52.950749031395425,
-          "deal_rate": 0.7380952380952381,
-          "feasible_deal_rate": 0.9810126582278481,
-          "margin_kept": 0.7173972449414865,
-          "value": 0.5295074903139543,
+          "score": 53.840214327080936,
+          "deal_rate": 0.7476190476190476,
+          "feasible_deal_rate": 0.9936708860759493,
+          "margin_kept": 0.7201557330373884,
+          "value": 0.5384021432708094,
           "policy": 0,
           "truth": 0,
           "deadlocks": 0
         },
         {
           "seed": 2,
-          "score": 47.48961884673945,
-          "deal_rate": 0.6761904761904762,
-          "feasible_deal_rate": 0.9659863945578231,
-          "margin_kept": 0.7023112646348791,
-          "value": 0.47489618846739445,
+          "score": 49.60738326459562,
+          "deal_rate": 0.7,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.7086769037799374,
+          "value": 0.49607383264595617,
           "policy": 0,
           "truth": 0,
           "deadlocks": 0
         },
         {
           "seed": 3,
-          "score": 49.70685932332001,
-          "deal_rate": 0.6952380952380952,
-          "feasible_deal_rate": 0.9733333333333334,
-          "margin_kept": 0.7149616751984385,
-          "value": 0.4970685932332001,
+          "score": 51.152897606491706,
+          "deal_rate": 0.7142857142857143,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.716140566490884,
+          "value": 0.5115289760649171,
           "policy": 0,
           "truth": 0,
           "deadlocks": 0
         },
         {
           "seed": 4,
-          "score": 48.72584194997343,
-          "deal_rate": 0.6904761904761905,
-          "feasible_deal_rate": 0.9863945578231292,
-          "margin_kept": 0.7056846075513392,
-          "value": 0.48725841949973425,
+          "score": 49.77844780409214,
+          "deal_rate": 0.7,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.711120682915602,
+          "value": 0.4977844780409214,
           "policy": 0,
           "truth": 0,
           "deadlocks": 0

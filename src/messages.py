@@ -55,7 +55,10 @@ def build_offer_text(
         parts.append("We price strictly according to our store catalog and policy.")
 
     if is_final:
-        parts.append(f"My final offer is {names} for ₹{total:,}.")
+        parts.append(
+            f"My final offer is {names} for ₹{total:,}. "
+            "This is the best available price within store policy."
+        )
     else:
         parts.append(f"I can offer {names} for ₹{total:,}.")
 

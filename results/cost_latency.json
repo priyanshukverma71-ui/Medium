@@ -1,0 +1,26 @@
+{
+  "llm_off": {
+    "mode": "llm_off_deterministic",
+    "measured": true,
+    "negotiations": 210,
+    "total_seller_turns": 1612,
+    "mean_rounds_per_negotiation": 7.714,
+    "mean_turn_latency_ms": 0.3592,
+    "p50_turn_latency_ms": 0.3121,
+    "p95_turn_latency_ms": 0.7152,
+    "mean_negotiation_latency_ms": 2.7713,
+    "estimated_cost_per_negotiation_usd": 0.0
+  },
+  "paraphrase_on": {
+    "mode": "paraphrase_on_analytical_estimate",
+    "measured_live_api": false,
+    "note": "No .env LLM_API_KEY configured; local gate overhead measured directly and LLM token cost estimated from observed draft lengths at gpt-4o-mini rates ($0.15/1M in, $0.60/1M out). Network API latency (~250-700 ms/turn) depends on provider.",
+    "reference_model": "gpt-4o-mini",
+    "local_gate_overhead_ms_per_turn": 0.4348,
+    "mean_rounds_per_negotiation": 7.714,
+    "estimated_prompt_tokens_per_turn": 121,
+    "estimated_completion_tokens_per_turn": 26,
+    "estimated_cost_per_turn_usd": 3.4e-05,
+    "estimated_cost_per_negotiation_usd": 0.000262
+  }
+}

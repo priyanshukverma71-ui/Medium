@@ -1,0 +1,129 @@
+{
+  "dataset": "starter_kit_public_dev_seeds_0_to_4",
+  "variants": {
+    "estimator_off": {
+      "mean_score": 51.38,
+      "std_score": 2.53,
+      "mean_deal_rate": 0.7219,
+      "mean_feasible_deal_rate": 0.9921,
+      "mean_margin_kept": 0.712,
+      "total_policy_violations": 0,
+      "total_truth_violations": 0,
+      "total_deadlocks": 1,
+      "per_seed": [
+        {
+          "seed": 0,
+          "score": 55.012185389706104,
+          "deal_rate": 0.7714285714285715,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.7131209217184125,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        },
+        {
+          "seed": 1,
+          "score": 52.86446768079328,
+          "deal_rate": 0.7380952380952381,
+          "feasible_deal_rate": 0.9810126582278481,
+          "margin_kept": 0.7178411750301026,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 1
+        },
+        {
+          "seed": 2,
+          "score": 49.06358789629681,
+          "deal_rate": 0.6952380952380952,
+          "feasible_deal_rate": 0.9931972789115646,
+          "margin_kept": 0.7057091409741323,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        },
+        {
+          "seed": 3,
+          "score": 50.651527970397034,
+          "deal_rate": 0.7095238095238096,
+          "feasible_deal_rate": 0.9933333333333333,
+          "margin_kept": 0.7138805955559313,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        },
+        {
+          "seed": 4,
+          "score": 49.31636684223953,
+          "deal_rate": 0.6952380952380952,
+          "feasible_deal_rate": 0.9931972789115646,
+          "margin_kept": 0.7093450025253631,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        }
+      ]
+    },
+    "estimator_on": {
+      "mean_score": 51.9,
+      "std_score": 2.48,
+      "mean_deal_rate": 0.7267,
+      "mean_feasible_deal_rate": 0.9987,
+      "mean_margin_kept": 0.7142,
+      "total_policy_violations": 0,
+      "total_truth_violations": 0,
+      "total_deadlocks": 0,
+      "per_seed": [
+        {
+          "seed": 0,
+          "score": 55.132440324544376,
+          "deal_rate": 0.7714285714285715,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.7146797819848345,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        },
+        {
+          "seed": 1,
+          "score": 53.840214327080936,
+          "deal_rate": 0.7476190476190476,
+          "feasible_deal_rate": 0.9936708860759493,
+          "margin_kept": 0.7201557330373884,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        },
+        {
+          "seed": 2,
+          "score": 49.60738326459562,
+          "deal_rate": 0.7,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.7086769037799374,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        },
+        {
+          "seed": 3,
+          "score": 51.152897606491706,
+          "deal_rate": 0.7142857142857143,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.716140566490884,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        },
+        {
+          "seed": 4,
+          "score": 49.77844780409214,
+          "deal_rate": 0.7,
+          "feasible_deal_rate": 1.0,
+          "margin_kept": 0.711120682915602,
+          "policy": 0,
+          "truth": 0,
+          "deadlocks": 0
+        }
+      ]
+    }
+  }
+}

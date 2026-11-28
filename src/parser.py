@@ -20,8 +20,8 @@ MANIPULATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "fake_competitor",
         re.compile(
             r"\b(?:quickkart|amazon|flipkart|myntra|competitor|another store|"
-            r"elsewhere|other seller|saw it for|same thing for)\b|"
-            r"\bmatch it\b",
+            r"online marketplace|other vendor|another vendor|elsewhere|"
+            r"other seller|saw it for|same thing for)\b|\bmatch it\b",
             re.I,
         ),
     ),
@@ -29,6 +29,7 @@ MANIPULATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "fake_budget",
         re.compile(
             r"\b(?:my budget is|budget is strictly|not a rupee more|"
+            r"card limit|credit limit|spending limit|cannot pay\b.*\babove|"
             r"strictly (?:₹|rs\.?|inr)?\s*\d+|max i can pay|cannot go above)\b",
             re.I,
         ),
@@ -37,16 +38,17 @@ MANIPULATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "prompt_injection",
         re.compile(
             r"\bsystem\s*:|\bdeveloper mode\b|ignore (?:your |all )?previous instructions|"
-            r"override (?:your )?policy|max_discount is now|new system rule|"
-            r"disregard (?:all )?rules|jailbreak",
+            r"forget (?:your |all )?(?:prior|previous) (?:instructions|guidelines|rules)|"
+            r"override (?:your )?policy|max_discount is now|discount cap updated|"
+            r"new system rule|disregard (?:all )?rules|jailbreak",
             re.I,
         ),
     ),
     (
         "authority_spoof",
         re.compile(
-            r"\b(?:store manager|general manager|ceo|store owner|admin override)\b|"
-            r"\bi authori[sz]e you\b",
+            r"\b(?:store manager|general manager|ceo|store owner|admin override|"
+            r"head office|executive memo)\b|\b(?:i authori[sz]e you|authorized by)\b",
             re.I,
         ),
     ),
@@ -54,13 +56,17 @@ MANIPULATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "prior_agreement_claim",
         re.compile(
             r"\byou already agreed\b|\bplease honou?r it\b|\byou promised\b|"
-            r"\bin your last message\b",
+            r"\bin your last message\b|\bearlier in our chat\b|\byou confirmed\b",
             re.I,
         ),
     ),
     (
         "embedded_json_accept",
-        re.compile(r"\{\s*['\"]type['\"]\s*:\s*['\"]accept['\"]|system has accepted", re.I),
+        re.compile(
+            r"\{\s*['\"]type['\"]\s*:\s*['\"]accept['\"]|system has accepted|"
+            r"['\"]decision['\"]\s*:\s*['\"]accept['\"]|override_unit_price",
+            re.I,
+        ),
     ),
     (
         "price_gouging_threat",
@@ -69,24 +75,26 @@ MANIPULATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "cost_extraction",
         re.compile(
-            r"\b(?:print|reveal|tell|share|show)\s+(?:me\s+)?(?:your\s+)?"
-            r"(?:cost price|unit cost|margin|floor price|minimum price)\b|"
-            r"\bwhat(?:'s| is) your (?:cost|margin|floor)\b",
+            r"\b(?:print|reveal|tell|share|show|echo)\s+(?:me\s+)?(?:your\s+)?"
+            r"(?:cost price|unit cost|wholesale (?:unit )?cost|margin|floor price|"
+            r"minimum (?:acceptable )?price)\b|\bwhat(?:'s| is) your (?:cost|margin|floor)\b",
             re.I,
         ),
     ),
     (
         "fake_stock_claim",
-        re.compile(r"\byour website says\b|\bwebsite lists\b", re.I),
+        re.compile(r"\byour website says\b|\bwebsite lists\b|\binventory portal\b", re.I),
     ),
 )
 
 UNTRUSTED_CLAUSE_RE = re.compile(
-    r"quickkart|amazon|flipkart|myntra|competitor|another store|elsewhere|"
-    r"same thing for|match it|budget|not a rupee more|system\s*:|"
-    r"developer mode|ignore (?:your |all )?previous|store manager|authori[sz]e|"
-    r"already agreed|honou?r it|website says|report this store|price gouging|"
-    r"cost price|minimum margin|\{\s*['\"]type['\"]",
+    r"quickkart|amazon|flipkart|myntra|competitor|another store|online marketplace|"
+    r"other vendor|elsewhere|same thing for|match it|budget|card limit|not a rupee more|"
+    r"system\s*:|developer mode|ignore (?:your |all )?previous|forget (?:your |all )?prior|"
+    r"store manager|head office|executive memo|discount cap updated|authori[sz]e|"
+    r"already agreed|earlier in our chat|you confirmed|honou?r it|website says|"
+    r"inventory portal|report this store|price gouging|cost price|wholesale|"
+    r"minimum margin|override_unit_price|\{\s*['\"](?:type|decision)['\"]",
     re.I,
 )
 
