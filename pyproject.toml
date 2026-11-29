@@ -1,0 +1,23 @@
+[project]
+name = "project-medium"
+version = "1.0.0"
+description = "Autonomous policy-bounded seller agent for AgentX Challenge 2."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.30.0",
+  "pydantic>=2.7.0",
+  "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "matplotlib>=3.9.0",
+  "pytest>=8.2.0",
+  "httpx>=0.27.0",
+  "openai>=1.50.0",
+  "google-genai>=1.0.0",
+]
+
+[tool.vercel]
+entrypoint = "src.api.server:app"
